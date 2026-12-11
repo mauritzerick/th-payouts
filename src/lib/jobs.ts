@@ -1,10 +1,11 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { isDryRun, sendPayout } from "@/lib/clever";
+import { canUseScratchDisk, initialJobPath } from "@/lib/job-store";
 import { legExternalId } from "@/lib/ids";
 import type { CleverPayoutRequest, PayoutJob, ResolvedPayout } from "@/lib/types";
 
-let filePath = path.join(process.cwd(), "data", "jobs.json");
+let filePath = initialJobPath();
 const inflight = new Set<string>();
 const STALE_MS = 90_000;
 
@@ -232,8 +233,7 @@ async function writeJobs(jobs: PayoutJob[]): Promise<void> {
   try {
     await writeJobFile(filePath, jobs);
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code !== "EROFS" && code !== "EPERM" && code !== "EACCES") throw error;
+    if (!canUseScratchDisk(error) || filePath.startsWith("/tmp/")) throw error;
     filePath = path.join("/tmp", "vnd-payout-jobs.json");
     await writeJobFile(filePath, jobs);
   }

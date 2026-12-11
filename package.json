@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3010",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/split.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/split.test.ts src/lib/jobs-path.test.ts"
   },
   "dependencies": {
     "next": "16.5.0",

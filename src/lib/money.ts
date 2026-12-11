@@ -5,7 +5,7 @@ export function formatNumber(amount: number): string {
 }
 
 export function formatVnd(amount: number): string {
-  return `₫${whole.format(amount)}`;
+  return `VND ${whole.format(amount)}`;
 }
 
 export function parseAmountInput(raw: string): number | null {
