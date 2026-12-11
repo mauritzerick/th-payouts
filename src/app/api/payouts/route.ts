@@ -7,6 +7,7 @@ import { validatePayout } from "@/lib/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET() {
   const jobs = await listJobs();
@@ -63,12 +64,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const payload = buildPayload(parsed.value);
-  const created = await createJob(parsed.value);
-  if (!created.ok) {
-    return NextResponse.json({ error: created.error, job: created.job }, { status: 409 });
-  }
+  try {
+    const payload = buildPayload(parsed.value);
+    const created = await createJob(parsed.value);
+    if (!created.ok) {
+      return NextResponse.json({ error: created.error, job: created.job }, { status: 409 });
+    }
 
-  const job = await deliverJob(created.job.id, payload, isDryRun());
-  return NextResponse.json({ job });
+    const job = await deliverJob(created.job.id, payload, isDryRun());
+    return NextResponse.json({ job });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The payout could not be sent.";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
 }

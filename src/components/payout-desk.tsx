@@ -270,11 +270,18 @@ export function PayoutDesk() {
           webhookAuth,
         }),
       });
-      const data = (await response.json()) as {
-        job?: PayoutJob;
-        error?: string;
-        fields?: FieldErrors;
-      };
+      const raw = await response.text();
+      let data: { job?: PayoutJob; error?: string; fields?: FieldErrors };
+      try {
+        data = JSON.parse(raw) as { job?: PayoutJob; error?: string; fields?: FieldErrors };
+      } catch {
+        setSendError(
+          response.ok
+            ? "The desk returned an unreadable response. Check History before sending this batch id again."
+            : `The desk returned HTTP ${response.status}. Check History before sending this batch id again.`,
+        );
+        return;
+      }
       if (!response.ok || !data.job) {
         if (data.fields) setServerFields(data.fields);
         setSendError(data.error ?? "The payout was not sent.");

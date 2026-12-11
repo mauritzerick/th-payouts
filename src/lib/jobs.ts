@@ -4,7 +4,7 @@ import { isDryRun, sendPayout } from "@/lib/clever";
 import { legExternalId } from "@/lib/ids";
 import type { CleverPayoutRequest, PayoutJob, ResolvedPayout } from "@/lib/types";
 
-const filePath = path.join(process.cwd(), "data", "jobs.json");
+let filePath = path.join(process.cwd(), "data", "jobs.json");
 const inflight = new Set<string>();
 const STALE_MS = 90_000;
 
@@ -229,8 +229,19 @@ async function readJobs(): Promise<PayoutJob[]> {
 }
 
 async function writeJobs(jobs: PayoutJob[]): Promise<void> {
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
-  const temporary = `${filePath}.tmp`;
+  try {
+    await writeJobFile(filePath, jobs);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "EROFS" && code !== "EPERM" && code !== "EACCES") throw error;
+    filePath = path.join("/tmp", "vnd-payout-jobs.json");
+    await writeJobFile(filePath, jobs);
+  }
+}
+
+async function writeJobFile(target: string, jobs: PayoutJob[]): Promise<void> {
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  const temporary = `${target}.tmp`;
   await fs.writeFile(temporary, JSON.stringify(jobs, null, 2));
-  await fs.rename(temporary, filePath);
+  await fs.rename(temporary, target);
 }
