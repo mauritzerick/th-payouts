@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { credentialsConfigured, isDryRun, resolveWebhook } from "@/lib/clever";
+import { publicPayoutError, rejectsCrossSite } from "@/lib/guard";
 import { suggestBatchExternalId } from "@/lib/ids";
 import { createJob, deliverJob, listJobs } from "@/lib/jobs";
 import { buildPayload } from "@/lib/payload";
@@ -15,6 +16,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (rejectsCrossSite(request)) {
+    return NextResponse.json({ error: "The payout was refused." }, { status: 403 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -74,7 +79,6 @@ export async function POST(request: Request) {
     const job = await deliverJob(created.job.id, payload, isDryRun());
     return NextResponse.json({ job });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "The payout could not be sent.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: publicPayoutError(error) }, { status: 500 });
   }
 }

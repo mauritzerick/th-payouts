@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
+import { safeNextPath } from "@/lib/guard";
 
 export function LoginForm() {
   const searchParams = useSearchParams();
@@ -25,9 +26,7 @@ export function LoginForm() {
         setError(data.error ?? "Wrong password.");
         return;
       }
-      const next = searchParams.get("next");
-      const destination = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-      window.location.assign(destination);
+      window.location.assign(safeNextPath(searchParams.get("next")));
     } catch {
       setError("Could not reach the desk.");
     } finally {

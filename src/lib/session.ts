@@ -17,6 +17,16 @@ export async function sessionToken(password: string): Promise<string> {
   return [...new Uint8Array(signature)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+export async function passwordsMatch(input: string, expected: string): Promise<boolean> {
+  const [left, right] = await Promise.all([digest(input), digest(expected)]);
+  return safeEqual(left, right);
+}
+
+async function digest(value: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 export function safeEqual(left: string, right: string): boolean {
   if (left.length !== right.length) return false;
   let mismatch = 0;
