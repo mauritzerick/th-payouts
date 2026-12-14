@@ -2,58 +2,33 @@
 
 import { useEffect, useState } from "react";
 
-type Setup = {
-  configured: boolean;
-  secret?: string;
-  backupCodes?: string[];
-  qrSvg?: string;
-};
-
 export function SetupView() {
-  const [setup, setSetup] = useState<Setup | null>(null);
+  const [configured, setConfigured] = useState<boolean | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     void fetch("/api/totp")
       .then(async (response) => {
         if (!response.ok) throw new Error("status");
-        setSetup((await response.json()) as Setup);
+        const body = (await response.json()) as { configured?: boolean };
+        setConfigured(Boolean(body.configured));
       })
       .catch(() => setError("Could not read the authenticator setup."));
   }, []);
 
   if (error) return <p className="field-error">{error}</p>;
-  if (!setup) return <p className="empty-line">Reading the authenticator.</p>;
-  if (!setup.configured) {
+  if (configured === null) return <p className="empty-line">Reading the authenticator.</p>;
+  if (!configured) {
     return (
       <p className="section-copy">
-        Payouts stay blocked until <code>DESK_TOTP_SECRET</code> is set on the server. Add it in
-        Vercel, redeploy, then reload this page and scan the code.
+        Payouts stay blocked until <code>DESK_TOTP_SECRET</code> is set on the server.
       </p>
     );
   }
 
   return (
-    <div className="setup-panel">
-      {setup.qrSvg ? (
-        <img
-          className="qr"
-          alt="Google Authenticator QR code"
-          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(setup.qrSvg)}`}
-        />
-      ) : null}
-      <p className="field-hint">
-        In Google Authenticator, choose Add, then scan. The entry is named VND payouts.
-      </p>
-      <p className="meta">Secret for Vercel</p>
-      <p className="secret">{setup.secret}</p>
-      <p className="meta">Backup codes</p>
-      <ul className="backup-codes">
-        {setup.backupCodes?.map((code) => (
-          <li key={code}>{code}</li>
-        ))}
-      </ul>
-      <p className="field-hint">Each backup code works once if the phone is unavailable.</p>
-    </div>
+    <p className="section-copy">
+      Authenticator is on. Enter the 6-digit code from Google Authenticator when you confirm a payout.
+    </p>
   );
 }
