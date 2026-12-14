@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { StatusDot } from "@/components/status-dot";
 import {
+  DEFAULT_WEBHOOK_AUTH,
   PAYEE_STORAGE_KEY,
   WEBHOOK_AUTH_STORAGE_KEY,
   defaultPayee,
@@ -43,7 +44,7 @@ function pickPayee(value: Partial<Payee>): Payee {
     transferDescription: value.transferDescription ?? defaultPayee.transferDescription,
     type,
     batchDescription: value.batchDescription ?? defaultPayee.batchDescription,
-    webhookUrl: value.webhookUrl ?? "",
+    webhookUrl: value.webhookUrl?.trim() || defaultPayee.webhookUrl,
     customNote: value.customNote ?? defaultPayee.customNote,
   };
 }
@@ -52,7 +53,7 @@ export function PayoutDesk() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const sendingRef = useRef(false);
   const [payee, setPayee] = useState<Payee>(defaultPayee);
-  const [webhookAuth, setWebhookAuth] = useState("");
+  const [webhookAuth, setWebhookAuth] = useState(DEFAULT_WEBHOOK_AUTH);
   const [amountDigits, setAmountDigits] = useState("");
   const [externalId, setExternalId] = useState("");
   const [status, setStatus] = useState<DeskStatus | null>(null);
@@ -75,7 +76,7 @@ export function PayoutDesk() {
     } catch {
       setPayee(defaultPayee);
     }
-    setWebhookAuth(sessionStorage.getItem(WEBHOOK_AUTH_STORAGE_KEY) ?? "");
+    setWebhookAuth(sessionStorage.getItem(WEBHOOK_AUTH_STORAGE_KEY) || DEFAULT_WEBHOOK_AUTH);
     setExternalId(suggestBatchExternalId());
     setStorageReady(true);
 
@@ -235,9 +236,9 @@ export function PayoutDesk() {
 
   function resetPayee() {
     setPayee(defaultPayee);
-    setWebhookAuth("");
+    setWebhookAuth(DEFAULT_WEBHOOK_AUTH);
     localStorage.setItem(PAYEE_STORAGE_KEY, JSON.stringify(defaultPayee));
-    sessionStorage.removeItem(WEBHOOK_AUTH_STORAGE_KEY);
+    sessionStorage.setItem(WEBHOOK_AUTH_STORAGE_KEY, DEFAULT_WEBHOOK_AUTH);
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -580,13 +581,13 @@ export function PayoutDesk() {
               label="Webhook URL"
               id="webhookUrl"
               error={visibleErrors.webhookUrl}
-              hint={status?.webhookUrlConfigured ? "Blank uses the server value." : undefined}
+              hint="Filled in. Change it only if HelloClever gave you another URL."
             >
               <input
                 id="webhookUrl"
                 className="text-input"
                 inputMode="url"
-                placeholder="https://yourserver.co/notifications"
+                placeholder="https://helloclever.co"
                 spellCheck={false}
                 value={payee.webhookUrl}
                 onChange={(event) => updatePayee("webhookUrl", event.target.value)}
@@ -596,7 +597,7 @@ export function PayoutDesk() {
               label="Webhook authorization"
               id="webhookAuth"
               error={visibleErrors.webhookAuth}
-              hint="Kept in this tab only."
+              hint="Filled in. Leave it unless HelloClever issued a different header."
             >
               <input
                 id="webhookAuth"

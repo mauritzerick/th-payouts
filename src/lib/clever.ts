@@ -1,3 +1,4 @@
+import { DEFAULT_WEBHOOK_AUTH, DEFAULT_WEBHOOK_URL } from "@/lib/defaults";
 import type { CleverPayoutRequest, DeskStatus } from "@/lib/types";
 
 const DEFAULT_BASE = "https://api-merchant.helloclever.co";
@@ -14,8 +15,8 @@ export function deskStatus(): DeskStatus {
   return {
     configured: credentialsConfigured(),
     dryRun: isDryRun(),
-    webhookUrlConfigured: Boolean(process.env.CLEVER_WEBHOOK_URL?.trim()),
-    webhookAuthConfigured: Boolean(process.env.CLEVER_WEBHOOK_AUTH?.trim()),
+    webhookUrlConfigured: true,
+    webhookAuthConfigured: true,
     apiHost: apiHost(),
   };
 }
@@ -25,8 +26,8 @@ export function resolveWebhook(input: { webhookUrl: string; webhookAuth: string 
   webhookAuth: string;
 } {
   return {
-    webhookUrl: input.webhookUrl.trim() || process.env.CLEVER_WEBHOOK_URL?.trim() || "",
-    webhookAuth: input.webhookAuth.trim() || process.env.CLEVER_WEBHOOK_AUTH?.trim() || "",
+    webhookUrl: input.webhookUrl.trim() || process.env.CLEVER_WEBHOOK_URL?.trim() || DEFAULT_WEBHOOK_URL,
+    webhookAuth: input.webhookAuth.trim() || process.env.CLEVER_WEBHOOK_AUTH?.trim() || DEFAULT_WEBHOOK_AUTH,
   };
 }
 

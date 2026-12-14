@@ -1,5 +1,8 @@
 import type { Payee } from "@/lib/types";
 
+export const DEFAULT_WEBHOOK_URL = "https://helloclever.co";
+export const DEFAULT_WEBHOOK_AUTH = "helloclever";
+
 export const defaultPayee: Payee = {
   firstName: "Thinking",
   lastName: "Horizon",
@@ -11,7 +14,7 @@ export const defaultPayee: Payee = {
   transferDescription: "Payout to TH",
   type: "PAYMENT",
   batchDescription: "Thinking Horizon settlement",
-  webhookUrl: "",
+  webhookUrl: DEFAULT_WEBHOOK_URL,
   customNote: "Priority payee",
 };
 
