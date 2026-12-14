@@ -1,4 +1,4 @@
-const NEXT_PATHS = new Set(["/", "/history"]);
+const NEXT_PATHS = new Set(["/", "/history", "/setup"]);
 
 export function safeNextPath(value: string | null): string {
   if (value && NEXT_PATHS.has(value)) return value;

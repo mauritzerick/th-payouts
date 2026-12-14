@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const links = [
   { href: "/", label: "Desk" },
   { href: "/history", label: "History" },
+  { href: "/setup", label: "Authenticator" },
 ];
 
 export function SiteHeader() {

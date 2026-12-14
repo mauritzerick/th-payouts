@@ -68,6 +68,7 @@ export function PayoutDesk() {
   const [funds, setFunds] = useState<{ available: number; withdrawable: number } | null>(null);
   const [fundsError, setFundsError] = useState("");
   const [fundsNonce, setFundsNonce] = useState(0);
+  const [totpCode, setTotpCode] = useState("");
 
   useEffect(() => {
     try {
@@ -269,6 +270,7 @@ export function PayoutDesk() {
           amount,
           externalId: batchId,
           webhookAuth,
+          totp: totpCode,
         }),
       });
       const raw = await response.text();
@@ -286,8 +288,10 @@ export function PayoutDesk() {
       if (!response.ok || !data.job) {
         if (data.fields) setServerFields(data.fields);
         setSendError(data.error ?? "The payout was not sent.");
+        if (response.status === 401) setTotpCode("");
         return;
       }
+      setTotpCode("");
       dialogRef.current?.close();
       setActiveJob(data.job);
       setFundsNonce((current) => current + 1);
@@ -658,6 +662,19 @@ export function PayoutDesk() {
             ))}
           </ol>
         ) : null}
+        <label className="field" htmlFor="totp">
+          <span className="meta">Authenticator code</span>
+          <input
+            id="totp"
+            className="text-input"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            spellCheck={false}
+            value={totpCode}
+            onChange={(event) => setTotpCode(event.target.value)}
+          />
+          <span className="field-hint">6 digits from Google Authenticator, or a backup code.</span>
+        </label>
         <p className="field-hint">
           {status?.dryRun
             ? "Dry run is on. HelloClever is not called."
@@ -670,7 +687,12 @@ export function PayoutDesk() {
           <button className="home-btn-ghost" type="button" onClick={() => dialogRef.current?.close()} disabled={submitting}>
             Back
           </button>
-          <button className="home-btn" type="button" onClick={() => void confirmSend()} disabled={submitting || short}>
+          <button
+            className="home-btn"
+            type="button"
+            onClick={() => void confirmSend()}
+            disabled={submitting || short || !totpCode.trim()}
+          >
             {submitting ? "Sending" : "Send payout"}
           </button>
         </div>

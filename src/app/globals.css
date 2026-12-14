@@ -736,6 +736,34 @@ textarea {
   margin-top: 18px;
 }
 
+.setup-panel {
+  margin-top: 28px;
+}
+
+.qr {
+  display: block;
+  width: 196px;
+  height: 196px;
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.secret {
+  margin: 8px 0 18px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+
+.backup-codes {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
 .lock-btn {
   border: 0;
   background: transparent;

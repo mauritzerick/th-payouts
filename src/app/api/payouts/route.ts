@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { credentialsConfigured, isDryRun, resolveWebhook } from "@/lib/clever";
-import { publicPayoutError, rejectsCrossSite } from "@/lib/guard";
+import { clientAddress, publicPayoutError, rejectsCrossSite } from "@/lib/guard";
 import { suggestBatchExternalId } from "@/lib/ids";
 import { createJob, deliverJob, listJobs } from "@/lib/jobs";
 import { buildPayload } from "@/lib/payload";
+import { authenticatorFailureMessage, consumeAuthenticatorCode, totpLimit } from "@/lib/totp-state";
 import { validatePayout } from "@/lib/validate";
 
 export const runtime = "nodejs";
@@ -31,7 +32,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Request body is missing." }, { status: 400 });
   }
 
-  const incoming = body as { webhookUrl?: unknown; webhookAuth?: unknown; externalId?: unknown };
+  const incoming = body as {
+    webhookUrl?: unknown;
+    webhookAuth?: unknown;
+    externalId?: unknown;
+    totp?: unknown;
+  };
+  const address = clientAddress(request);
+  if (totpLimit.blocked(address)) {
+    return NextResponse.json({ error: "Too many wrong codes. Wait a few minutes." }, { status: 429 });
+  }
   const webhook = resolveWebhook({
     webhookUrl: typeof incoming.webhookUrl === "string" ? incoming.webhookUrl : "",
     webhookAuth: typeof incoming.webhookAuth === "string" ? incoming.webhookAuth : "",
@@ -68,6 +78,14 @@ export async function POST(request: Request) {
       { status: 409 },
     );
   }
+
+  const totp = typeof incoming.totp === "string" ? incoming.totp : "";
+  const authenticator = await consumeAuthenticatorCode(totp);
+  if (authenticator !== "ok") {
+    if (authenticator !== "missing") totpLimit.fail(address);
+    return NextResponse.json({ error: authenticatorFailureMessage(authenticator) }, { status: 401 });
+  }
+  totpLimit.clear(address);
 
   try {
     const payload = buildPayload(parsed.value);

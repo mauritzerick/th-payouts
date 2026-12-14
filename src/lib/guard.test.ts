@@ -5,6 +5,7 @@ import { createLoginLimit } from "./login-limit.ts";
 
 test("only returns to the desk or history after sign-in", () => {
   assert.equal(safeNextPath("/history"), "/history");
+  assert.equal(safeNextPath("/setup"), "/setup");
   assert.equal(safeNextPath("/"), "/");
   assert.equal(safeNextPath("//evil.example"), "/");
   assert.equal(safeNextPath("/\\evil.example"), "/");
