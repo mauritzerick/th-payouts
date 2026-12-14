@@ -579,6 +579,26 @@ textarea {
   padding: 0;
 }
 
+.optional-block {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.optional-block summary {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 500;
+}
+
+.optional-block .form-grid {
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
 .payload-block {
   margin-top: 28px;
 }

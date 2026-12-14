@@ -46,6 +46,7 @@ function pickPayee(value: Partial<Payee>): Payee {
 
 export function PayoutDesk() {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const optionalRef = useRef<HTMLDetailsElement>(null);
   const sendingRef = useRef(false);
   const [payee, setPayee] = useState<Payee>(defaultPayee);
   const [webhookAuth, setWebhookAuth] = useState(DEFAULT_WEBHOOK_AUTH);
@@ -188,6 +189,18 @@ export function PayoutDesk() {
   const visibleErrors: FieldErrors = { ...serverFields };
   if (amountDigits && errors.amount) visibleErrors.amount = errors.amount;
   if (attempted) Object.assign(visibleErrors, errors, serverFields);
+  const optionalError = Boolean(
+    visibleErrors.transferDescription ||
+      visibleErrors.batchDescription ||
+      visibleErrors.externalId ||
+      visibleErrors.customNote ||
+      visibleErrors.webhookUrl ||
+      visibleErrors.webhookAuth,
+  );
+
+  useEffect(() => {
+    if (optionalError && optionalRef.current) optionalRef.current.open = true;
+  }, [optionalError]);
 
   let legs: number[] | null = null;
   if (amount !== null && !errors.amount) {
@@ -531,73 +544,78 @@ export function PayoutDesk() {
                 onChange={(event) => updatePayee("branchCode", event.target.value)}
               />
             </Field>
-            <Field label="Transfer description" id="transferDescription" error={visibleErrors.transferDescription}>
-              <input
-                id="transferDescription"
-                className="text-input"
-                value={payee.transferDescription}
-                onChange={(event) => updatePayee("transferDescription", event.target.value)}
-              />
-            </Field>
-            <Field label="Batch description" id="batchDescription" error={visibleErrors.batchDescription} className="span-2">
-              <input
-                id="batchDescription"
-                className="text-input"
-                value={payee.batchDescription}
-                onChange={(event) => updatePayee("batchDescription", event.target.value)}
-              />
-            </Field>
-            <Field label="Batch external id" id="externalId" error={visibleErrors.externalId}>
-              <input
-                id="externalId"
-                className="text-input"
-                spellCheck={false}
-                value={externalId}
-                onChange={(event) => setExternalId(event.target.value)}
-              />
-            </Field>
-            <Field label="Custom note" id="customNote" error={visibleErrors.customNote}>
-              <input
-                id="customNote"
-                className="text-input"
-                value={payee.customNote}
-                onChange={(event) => updatePayee("customNote", event.target.value)}
-              />
-            </Field>
-            <Field
-              label="Webhook URL"
-              id="webhookUrl"
-              error={visibleErrors.webhookUrl}
-              hint="Filled in. Change it only if HelloClever gave you another URL."
-            >
-              <input
-                id="webhookUrl"
-                className="text-input"
-                inputMode="url"
-                placeholder="https://helloclever.co"
-                spellCheck={false}
-                value={payee.webhookUrl}
-                onChange={(event) => updatePayee("webhookUrl", event.target.value)}
-              />
-            </Field>
-            <Field
-              label="Webhook authorization"
-              id="webhookAuth"
-              error={visibleErrors.webhookAuth}
-              hint="Filled in. Leave it unless HelloClever issued a different header."
-            >
-              <input
-                id="webhookAuth"
-                name="webhook-authorization"
-                className="text-input"
-                type="text"
-                autoComplete="off"
-                spellCheck={false}
-                value={webhookAuth}
-                onChange={(event) => setWebhookAuth(event.target.value)}
-              />
-            </Field>
           </div>
+          <details className="optional-block" ref={optionalRef}>
+            <summary>Optional</summary>
+            <div className="form-grid">
+              <Field label="Transfer description" id="transferDescription" error={visibleErrors.transferDescription}>
+                <input
+                  id="transferDescription"
+                  className="text-input"
+                  value={payee.transferDescription}
+                  onChange={(event) => updatePayee("transferDescription", event.target.value)}
+                />
+              </Field>
+              <Field label="Batch description" id="batchDescription" error={visibleErrors.batchDescription} className="span-2">
+                <input
+                  id="batchDescription"
+                  className="text-input"
+                  value={payee.batchDescription}
+                  onChange={(event) => updatePayee("batchDescription", event.target.value)}
+                />
+              </Field>
+              <Field label="Batch external id" id="externalId" error={visibleErrors.externalId}>
+                <input
+                  id="externalId"
+                  className="text-input"
+                  spellCheck={false}
+                  value={externalId}
+                  onChange={(event) => setExternalId(event.target.value)}
+                />
+              </Field>
+              <Field label="Custom note" id="customNote" error={visibleErrors.customNote}>
+                <input
+                  id="customNote"
+                  className="text-input"
+                  value={payee.customNote}
+                  onChange={(event) => updatePayee("customNote", event.target.value)}
+                />
+              </Field>
+              <Field
+                label="Webhook URL"
+                id="webhookUrl"
+                error={visibleErrors.webhookUrl}
+                hint="Filled in. Change it only if HelloClever gave you another URL."
+              >
+                <input
+                  id="webhookUrl"
+                  className="text-input"
+                  inputMode="url"
+                  placeholder="https://helloclever.co"
+                  spellCheck={false}
+                  value={payee.webhookUrl}
+                  onChange={(event) => updatePayee("webhookUrl", event.target.value)}
+                />
+              </Field>
+              <Field
+                label="Webhook authorization"
+                id="webhookAuth"
+                error={visibleErrors.webhookAuth}
+                hint="Filled in. Leave it unless HelloClever issued a different header."
+              >
+                <input
+                  id="webhookAuth"
+                  name="webhook-authorization"
+                  className="text-input"
+                  type="text"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={webhookAuth}
+                  onChange={(event) => setWebhookAuth(event.target.value)}
+                />
+              </Field>
+            </div>
+          </details>
         </section>
 
         <details className="payload-block">
