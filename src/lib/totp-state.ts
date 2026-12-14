@@ -7,6 +7,10 @@ import { matchingBackup, matchingStep } from "@/lib/totp";
 type State = { steps: number[]; backups: string[] };
 
 let statePath = initialJobPath().replace(/jobs\.json$/, "totp-state.json");
+
+function activeStatePath(): string {
+  return process.env.TOTP_STATE_PATH || statePath;
+}
 let chain: Promise<unknown> = Promise.resolve();
 
 export const totpLimit = createLoginLimit(5, 5 * 60 * 1000);
@@ -55,7 +59,7 @@ export function authenticatorFailureMessage(result: Exclude<TotpResult, "ok">): 
 
 async function readState(): Promise<State> {
   try {
-    const parsed = JSON.parse(await fs.readFile(statePath, "utf8")) as Partial<State>;
+    const parsed = JSON.parse(await fs.readFile(activeStatePath(), "utf8")) as Partial<State>;
     return {
       steps: Array.isArray(parsed.steps) ? parsed.steps.filter((item) => Number.isInteger(item)) : [],
       backups: Array.isArray(parsed.backups) ? parsed.backups.filter((item) => typeof item === "string") : [],
@@ -67,10 +71,11 @@ async function readState(): Promise<State> {
 }
 
 async function writeState(state: State): Promise<void> {
+  const target = activeStatePath();
   try {
-    await writeFile(statePath, state);
+    await writeFile(target, state);
   } catch (error) {
-    if (!canUseScratchDisk(error) || statePath.startsWith("/tmp/")) throw error;
+    if (process.env.TOTP_STATE_PATH || !canUseScratchDisk(error) || target.startsWith("/tmp/")) throw error;
     statePath = path.join("/tmp", "vnd-payout-totp-state.json");
     await writeFile(statePath, state);
   }

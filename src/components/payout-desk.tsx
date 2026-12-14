@@ -493,8 +493,10 @@ export function PayoutDesk() {
             <Field label="Email" id="email" error={visibleErrors.email} className="span-2">
               <input
                 id="email"
+                name="payee-email"
                 className="text-input"
                 inputMode="email"
+                autoComplete="off"
                 value={payee.email}
                 onChange={(event) => updatePayee("email", event.target.value)}
               />
@@ -605,9 +607,10 @@ export function PayoutDesk() {
             >
               <input
                 id="webhookAuth"
+                name="webhook-authorization"
                 className="text-input"
-                type="password"
-                autoComplete="new-password"
+                type="text"
+                autoComplete="off"
                 spellCheck={false}
                 value={webhookAuth}
                 onChange={(event) => setWebhookAuth(event.target.value)}
@@ -666,9 +669,11 @@ export function PayoutDesk() {
           <span className="meta">Authenticator code</span>
           <input
             id="totp"
+            name="authenticator-code"
             className="text-input"
             inputMode="numeric"
-            autoComplete="one-time-code"
+            autoComplete="off"
+            autoCorrect="off"
             spellCheck={false}
             value={totpCode}
             onChange={(event) => setTotpCode(event.target.value)}
