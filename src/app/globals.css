@@ -5,13 +5,13 @@
 :root {
   color-scheme: light;
   --paper: #ffffff;
-  --ice: #f8faff;
-  --ink: #10213e;
+  --ice: #f9faff;
+  --ink: #07203c;
   --muted: #64748b;
-  --line: #dce5f4;
-  --blue: #245bff;
-  --glow: rgba(36, 91, 255, 0.16);
-  --grid: rgba(36, 91, 255, 0.06);
+  --line: #e3e9f1;
+  --blue: #3974f6;
+  --glow: rgba(57, 116, 246, 0.16);
+  --grid: rgba(57, 116, 246, 0.06);
   --danger: #9f1239;
   --background: var(--paper);
   --foreground: var(--ink);
@@ -136,20 +136,19 @@ textarea {
   height: 68px;
 }
 
-.wordmark {
+.brand {
   display: flex;
+  flex: none;
   min-height: 44px;
   align-items: center;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+  color: var(--ink);
   text-decoration: none;
-  color: inherit;
 }
 
-.wordmark span {
-  color: var(--blue);
+.brand-mark {
+  display: block;
+  height: 32px;
+  width: auto;
 }
 
 .nav-links {
@@ -834,6 +833,38 @@ textarea {
 }
 
 @media (max-width: 720px) {
+  .nav-in {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding-block: 8px;
+  }
+
+  .brand-mark {
+    height: 26px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .nav-tools {
+    margin-left: auto;
+  }
+
+  .nav-link {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+
+  .nav-link::after {
+    right: 8px;
+    left: 8px;
+  }
+
   .nav-clock {
     display: none;
   }

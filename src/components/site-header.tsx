@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { HelloCleverMark } from "@/components/hello-clever-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const links = [
@@ -49,8 +50,8 @@ export function SiteHeader() {
   return (
     <header className="site-header" data-scrolled={scrolled ? "true" : "false"}>
       <div className="site-wrap nav-in">
-        <Link href="/" className="wordmark">
-          payout<span>.</span>
+        <Link href="/" className="brand" aria-label="Hello Clever">
+          <HelloCleverMark />
         </Link>
         <nav className="nav-links" aria-label="Desk">
           {links.map((link) => {
