@@ -14,11 +14,9 @@ import { buildPayload, maskPayload } from "@/lib/payload";
 import { jobStatusLabel, jobTone } from "@/lib/presentation";
 import { VND_MAX_PAYOUT, splitVndAmount } from "@/lib/split";
 import {
-  PAYOUT_TYPES,
   type DeskStatus,
   type Payee,
   type PayoutJob,
-  type PayoutType,
 } from "@/lib/types";
 import {
   amountError,
@@ -30,9 +28,6 @@ import {
 } from "@/lib/validate";
 
 function pickPayee(value: Partial<Payee>): Payee {
-  const type = PAYOUT_TYPES.includes(value.type as PayoutType)
-    ? (value.type as PayoutType)
-    : defaultPayee.type;
   return {
     firstName: value.firstName ?? defaultPayee.firstName,
     lastName: value.lastName ?? defaultPayee.lastName,
@@ -42,7 +37,7 @@ function pickPayee(value: Partial<Payee>): Payee {
     swiftCode: value.swiftCode ?? defaultPayee.swiftCode,
     branchCode: value.branchCode ?? "",
     transferDescription: value.transferDescription ?? defaultPayee.transferDescription,
-    type,
+    type: defaultPayee.type,
     batchDescription: value.batchDescription ?? defaultPayee.batchDescription,
     webhookUrl: value.webhookUrl?.trim() || defaultPayee.webhookUrl,
     customNote: value.customNote ?? defaultPayee.customNote,
@@ -543,20 +538,6 @@ export function PayoutDesk() {
                 value={payee.transferDescription}
                 onChange={(event) => updatePayee("transferDescription", event.target.value)}
               />
-            </Field>
-            <Field label="Type" id="type" error={visibleErrors.type}>
-              <select
-                id="type"
-                className="text-input"
-                value={payee.type}
-                onChange={(event) => updatePayee("type", event.target.value as PayoutType)}
-              >
-                {PAYOUT_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
             </Field>
             <Field label="Batch description" id="batchDescription" error={visibleErrors.batchDescription} className="span-2">
               <input

@@ -1,5 +1,5 @@
 import { splitVndAmount } from "@/lib/split";
-import { PAYOUT_TYPES, type Payee, type PayoutType, type ResolvedPayout } from "@/lib/types";
+import type { Payee, ResolvedPayout } from "@/lib/types";
 
 export type FieldErrors = Partial<Record<string, string>>;
 
@@ -24,7 +24,7 @@ export function normalizePayee(input: Payee): Payee {
     swiftCode: input.swiftCode.trim().toUpperCase(),
     branchCode: input.branchCode.trim(),
     transferDescription: cleanSpaces(input.transferDescription),
-    type: input.type,
+    type: "PAYMENT",
     batchDescription: cleanSpaces(input.batchDescription),
     webhookUrl: input.webhookUrl.trim(),
     customNote: cleanSpaces(input.customNote),
@@ -60,9 +60,6 @@ export function payeeErrors(payee: Payee): FieldErrors {
     payee.transferDescription.length > 140
   ) {
     errors.transferDescription = "Add the transfer description.";
-  }
-  if (!PAYOUT_TYPES.includes(payee.type)) {
-    errors.type = "Choose PAYMENT, WITHDRAW, or SALARY.";
   }
   if (payee.batchDescription.length < 5 || payee.batchDescription.length > 180) {
     errors.batchDescription = "Batch description needs at least 5 characters.";
@@ -150,7 +147,6 @@ export function validatePayout(
   }
 
   const incoming = body as Incoming;
-  const type = readString(incoming.type).toUpperCase();
   const payee = normalizePayee({
     firstName: readString(incoming.firstName),
     lastName: readString(incoming.lastName),
@@ -160,15 +156,11 @@ export function validatePayout(
     swiftCode: readString(incoming.swiftCode),
     branchCode: readString(incoming.branchCode),
     transferDescription: readString(incoming.transferDescription),
-    type: (PAYOUT_TYPES.includes(type as PayoutType) ? type : "PAYMENT") as PayoutType,
+    type: "PAYMENT",
     batchDescription: readString(incoming.batchDescription),
     webhookUrl: readString(incoming.webhookUrl),
     customNote: readString(incoming.customNote),
   });
-
-  if (!PAYOUT_TYPES.includes(type as PayoutType)) {
-    payee.type = "PAYMENT";
-  }
 
   const externalId = readString(incoming.externalId).trim();
   const webhookAuth = readString(incoming.webhookAuth).trim();
@@ -177,10 +169,6 @@ export function validatePayout(
     ...payeeErrors(payee),
     ...webhookErrors(payee.webhookUrl, webhookAuth, fallback),
   };
-
-  if (!PAYOUT_TYPES.includes(type as PayoutType)) {
-    errors.type = "Choose PAYMENT, WITHDRAW, or SALARY.";
-  }
 
   const idError = externalIdError(externalId);
   if (idError) errors.externalId = idError;

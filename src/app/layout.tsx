@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
@@ -88,7 +87,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <main id="content" className="w-full flex-1">
               {children}
             </main>
-            <SiteFooter />
           </div>
         </ThemeProvider>
       </body>
